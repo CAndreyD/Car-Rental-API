@@ -1,59 +1,150 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Car Rental API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Описание проекта
 
-## About Laravel
+REST API для учёта служебных автомобилей и водителей. Позволяет сотрудникам бронировать автомобили по категориям комфорта, доступным для их позиции. Административная часть отображает актуальные свободные автомобили на выбранное время.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Технологии:**
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* PHP 8.x / Laravel 12
+* MySQL
+* JWT-аутентификация (tymon/jwt-auth)
+* Docker (опционально)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Установка
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Клонирование репозитория
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone https://github.com/yourusername/warehouse-api.git
+cd warehouse-api
+```
 
-## Laravel Sponsors
+### 2. Установка зависимостей
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+```
 
-### Premium Partners
+### 3. Настройка окружения
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Скопируйте `.env.example` в `.env` и настройте базу данных:
 
-## Contributing
+```bash
+cp .env.example .env
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Пример настроек:
 
-## Code of Conduct
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=warehouse
+DB_USERNAME=root
+DB_PASSWORD=secret
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4. Генерация ключа приложения
 
-## Security Vulnerabilities
+```bash
+php artisan key:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 5. Настройка JWT
 
-## License
+```bash
+php artisan jwt:secret
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 6. Миграции и сиды
+
+Запуск миграций:
+
+```bash
+php artisan migrate
+```
+
+Запуск сидов:
+
+```bash
+php artisan db:seed
+```
+
+**Важно:**
+
+* Проверьте, что тестовый `Booking` создаёт занятую машину на правильное время.
+
+---
+
+## API
+
+### Аутентификация
+
+#### Регистрация
+
+`POST /api/register`
+
+```json
+{
+  "name": "Иван Иванов",
+  "email": "ivan@example.com",
+  "password": "password",
+  "password_confirmation": "password",
+  "position_id": 1
+}
+```
+
+#### Логин
+
+`POST /api/login`
+
+```json
+{
+  "email": "ivan@example.com",
+  "password": "password"
+}
+```
+
+#### Текущий пользователь
+
+`GET /api/me`
+Header: `Authorization: Bearer {token}`
+
+---
+
+### Доступные автомобили
+
+`GET /api/available-cars?start=2025-11-02 10:00:00&end=2025-11-02 14:00:00&model=BMW`
+
+**Параметры:**
+
+* `start` — дата и время начала бронирования (обязательный)
+* `end` — дата и время окончания бронирования (обязательный)
+* `model` — фильтр по модели (необязательный)
+
+Возвращает список свободных автомобилей, доступных для позиции текущего пользователя.
+
+---
+
+## Структура базы данных (основные таблицы)
+
+| Таблица                   | Основные поля                             |
+| ------------------------- | ----------------------------------------- |
+| users                     | id, name, email, password, position_id    |
+| positions                 | id, name                                  |
+| comfort_categories        | id, name                                  |
+| position_comfort_category | связь «позиция ↔ категории комфорта»      |
+| drivers                   | id, name                                  |
+| cars                      | id, model, driver_id, comfort_category_id |
+| bookings                  | id, user_id, car_id, start_time, end_time |
+
+---
+
+## Что нужно проверить после сидов
+
+* Каждая машина имеет водителя и категорию комфорта.
+* Тестовый `Booking` создаёт занятую машину на правильное время.
+* Позиции сотрудников имеют правильные категории комфорта.
