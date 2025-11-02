@@ -8,7 +8,7 @@ class Car extends Model
 {
     protected $fillable = ['model', 'comfort_category_id', 'driver_id'];
 
-    public function category() {
+    public function comfortCategory() {
         return $this->belongsTo(ComfortCategory::class, 'comfort_category_id');
     }
 

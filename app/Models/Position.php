@@ -10,6 +10,6 @@ class Position extends Model
 
     public function comfortCategories()
     {
-        return $this->belongsToMany(ComfortCategory::class);
+        return $this->belongsToMany(ComfortCategory::class, 'position_comfort_category');
     }
 }
